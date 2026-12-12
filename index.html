@@ -1,0 +1,1942 @@
+```html
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>PATATESBABA ARCADE | 32 Efsanevi Oyun Tek Yerde</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #07090f;
+            color: #f8fafc;
+            overflow-x: hidden;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-arcade {
+            font-family: 'Orbitron', sans-serif;
+        }
+        /* Özel Kaydırma Çubuğu */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #6366f1; }
+
+        /* Neon Efektler & Animasyonlar */
+        .neon-border {
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.25), inset 0 0 15px rgba(99, 102, 241, 0.1);
+        }
+        .card-hover {
+            transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 0 12px 28px -5px rgba(99, 102, 241, 0.35);
+            border-color: rgba(129, 140, 248, 0.6);
+        }
+        .archive-card:hover {
+            box-shadow: 0 12px 28px -5px rgba(245, 158, 11, 0.35);
+            border-color: rgba(251, 191, 36, 0.7);
+        }
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(168, 85, 247, 0.5), 0 0 40px rgba(99, 102, 241, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(236, 72, 153, 0.7), 0 0 60px rgba(168, 85, 247, 0.5); }
+        }
+        .btn-random-glow {
+            animation: pulseGlow 2.5s infinite;
+        }
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-slate-900 via-[#07090f] to-black">
+
+    <!-- Üst Menü (Header) -->
+    <header class="sticky top-0 z-30 backdrop-blur-xl bg-slate-950/80 border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-3 cursor-pointer" onclick="resetFilters()">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-600 to-pink-500 flex items-center justify-center text-2xl shadow-lg shadow-indigo-500/30">
+                    🥔
+                </div>
+                <div>
+                    <h1 class="font-arcade text-xl sm:text-2xl font-black tracking-wider bg-gradient-to-r from-indigo-400 via-purple-400 to-pink-400 bg-clip-text text-transparent">
+                        PATATESBABA ARCADE
+                    </h1>
+                    <p class="text-xs text-slate-400 font-medium">25 Yeni Orijinal Oyun + 7 Efsanevi Arşiv Projesi</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 w-full md:w-auto">
+                <!-- Ses Aç/Kapat -->
+                <button id="soundToggleBtn" onclick="toggleSound()" class="p-3 rounded-xl bg-slate-900 border border-slate-700 hover:border-indigo-500 text-slate-200 transition flex items-center gap-2 text-sm font-semibold" title="Ses Efektleri">
+                    <span id="soundIcon">🔊</span>
+                    <span class="hidden sm:inline" id="soundLabel">Ses Açık</span>
+                </button>
+
+                <!-- Rastgele Oyun Seçici -->
+                <button onclick="openRandomRoulette()" class="btn-random-glow px-5 py-3 rounded-xl bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 hover:from-indigo-500 hover:to-pink-500 text-white font-bold text-sm sm:text-base flex items-center gap-2 transition transform active:scale-95 cursor-pointer">
+                    <span>🎲</span>
+                    <span>Rastgele Oyun Seç!</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Ana İçerik -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-10">
+
+        <!-- Arama ve Kategori Filtreleri -->
+        <section class="space-y-4">
+            <div class="flex flex-col md:flex-row gap-4 justify-between items-stretch md:items-center">
+                <!-- Arama Kutusu -->
+                <div class="relative flex-1 max-w-md">
+                    <span class="absolute inset-y-0 left-3.5 flex items-center text-slate-400">🔍</span>
+                    <input type="text" id="searchInput" oninput="renderGames()" placeholder="32 oyun arasında ara... (örn: Yılan, Savaş, 2048)"
+                        class="w-full pl-10 pr-4 py-3 rounded-2xl bg-slate-900/90 border border-slate-700/80 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/30 outline-none text-sm text-white placeholder-slate-400 transition">
+                </div>
+
+                <!-- İstatistik Rozeti -->
+                <div class="flex items-center gap-3 text-xs sm:text-sm text-slate-300 bg-slate-900/70 border border-slate-800 px-4 py-2.5 rounded-2xl">
+                    <span>🏆 Toplam Skor Puanın: <strong id="totalGlobalScore" class="text-amber-400 font-arcade">0</strong></span>
+                    <span class="text-slate-600">|</span>
+                    <span>🎮 Oyun Sayısı: <strong class="text-indigo-400">32</strong></span>
+                </div>
+            </div>
+
+            <!-- Kategori Sekmeleri -->
+            <div id="categoryTabs" class="flex flex-wrap gap-2">
+                <!-- JS ile doldurulacak -->
+            </div>
+        </section>
+
+        <!-- EFSANEVİ ARŞİV BÖLÜMÜ (7 Harici Site) -->
+        <section id="archiveSection" class="space-y-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">👑</span>
+                    <div>
+                        <h2 class="font-arcade text-lg sm:text-xl font-extrabold text-amber-400 tracking-wide">GEÇMİŞ EFSANE PROJELERİMİZ (ARŞİV)</h2>
+                        <p class="text-xs text-slate-400">Daha önce geliştirdiğimiz 7 özel web projesi — tıklayarak yeni sekmede oyna!</p>
+                    </div>
+                </div>
+                <span class="hidden sm:inline-block px-3 py-1 rounded-full text-xs font-bold bg-amber-500/10 text-amber-400 border border-amber-500/30">7 Harici Proje</span>
+            </div>
+
+            <div id="archiveGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                <!-- JS ile doldurulacak -->
+            </div>
+        </section>
+
+        <!-- 25 YENİ ORİJİNAL OYUN BÖLÜMÜ -->
+        <section id="newGamesSection" class="space-y-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">🕹️</span>
+                    <div>
+                        <h2 class="font-arcade text-lg sm:text-xl font-extrabold text-indigo-400 tracking-wide">25 YENİ ARCADE & MİNİ OYUN</h2>
+                        <p class="text-xs text-slate-400">Tamamı anında bu sayfa içinde açılır, rekorlarını kaydeder ve mobil/PC uyumludur!</p>
+                    </div>
+                </div>
+                <span id="filteredCountBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/10 text-indigo-400 border border-indigo-500/30">25 Oyun</span>
+            </div>
+
+            <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-4">
+                <!-- JS ile doldurulacak -->
+            </div>
+        </section>
+    </main>
+
+    <!-- Alt Bilgi -->
+    <footer class="border-t border-slate-800/80 bg-slate-950/90 py-6 text-center text-xs text-slate-500">
+        <p>PATATESBABA ARCADE © 2026 — Tüm oyunlar özel olarak kodlanmıştır. İyi eğlenceler kanka!</p>
+    </footer>
+
+    <!-- RASTGELE OYUN SEÇİCİ RUULET MODALI -->
+    <div id="rouletteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-4">
+        <div class="bg-slate-900 border-2 border-purple-500/60 rounded-3xl max-w-md w-full p-6 text-center space-y-5 shadow-2xl neon-border">
+            <div class="text-4xl animate-bounce">🎰</div>
+            <h3 class="font-arcade text-xl font-black text-white">KADERİN OYUNU SEÇİLİYOR...</h3>
+            <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 min-h-[120px] flex flex-col items-center justify-center">
+                <div id="rouletteIcon" class="text-5xl mb-2">🎮</div>
+                <div id="rouletteTitle" class="font-bold text-lg text-indigo-400">Hazırlanıyor...</div>
+                <div id="rouletteType" class="text-xs text-slate-400 mt-1">32 oyun taranıyor</div>
+            </div>
+            <div id="rouletteActions" class="hidden flex gap-3 justify-center">
+                <button onclick="closeRoulette()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-sm">İptal</button>
+                <button id="roulettePlayBtn" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white font-bold text-sm shadow-lg">Hemen Oyna! 🚀</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- OYUN OYNATICI MODALI (25 OYUNUN ÇALIŞTIĞI YER) -->
+    <div id="gameModal" class="fixed inset-0 z-50 hidden flex-col bg-slate-950/95 backdrop-blur-xl">
+        <!-- Oyun Üst Barı -->
+        <div class="flex items-center justify-between px-4 py-3 bg-slate-900 border-b border-slate-800 shrink-0">
+            <div class="flex items-center gap-3">
+                <span id="modalGameIcon" class="text-2xl">🎮</span>
+                <div>
+                    <h3 id="modalGameTitle" class="font-arcade font-bold text-base sm:text-lg text-white leading-tight">Oyun Adı</h3>
+                    <p id="modalGameHint" class="text-xs text-slate-400">Kontroller ve bilgi</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 sm:gap-4">
+                <div class="text-right">
+                    <div class="text-[10px] uppercase tracking-wider text-slate-400">Skor</div>
+                    <div id="modalScore" class="font-arcade font-bold text-sm sm:text-base text-emerald-400">0</div>
+                </div>
+                <div class="text-right hidden sm:block">
+                    <div class="text-[10px] uppercase tracking-wider text-slate-400">Rekor</div>
+                    <div id="modalHighScore" class="font-arcade font-bold text-sm sm:text-base text-amber-400">0</div>
+                </div>
+                <button onclick="restartCurrentGame()" class="p-2.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 border border-indigo-500/40 text-xs sm:text-sm font-bold transition" title="Yeniden Başlat">
+                    🔄 Yenile
+                </button>
+                <button onclick="closeGameModal()" class="p-2.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/40 text-rose-300 border border-rose-500/40 text-xs sm:text-sm font-bold transition">
+                    ✖ Kapat
+                </button>
+            </div>
+        </div>
+
+        <!-- Oyun Alanı (Canvas veya İnteraktif DOM) -->
+        <div id="gameStage" class="flex-1 relative flex flex-col items-center justify-center p-2 sm:p-4 overflow-y-auto">
+            <!-- Aktif oyun buraya render edilir -->
+        </div>
+
+        <!-- Mobil Dokunmatik D-Pad (Gerekli oyunlarda görünür) -->
+        <div id="mobileControls" class="hidden shrink-0 py-3 px-4 bg-slate-900/90 border-t border-slate-800 flex items-center justify-center gap-6">
+            <div class="grid grid-cols-3 gap-1.5 w-36">
+                <div></div>
+                <button onpointerdown="triggerVirtualKey('ArrowUp')" class="h-11 bg-slate-800 active:bg-indigo-600 rounded-xl flex items-center justify-center text-lg font-bold border border-slate-700">▲</button>
+                <div></div>
+                <button onpointerdown="triggerVirtualKey('ArrowLeft')" class="h-11 bg-slate-800 active:bg-indigo-600 rounded-xl flex items-center justify-center text-lg font-bold border border-slate-700">◀</button>
+                <button onpointerdown="triggerVirtualKey('ArrowDown')" class="h-11 bg-slate-800 active:bg-indigo-600 rounded-xl flex items-center justify-center text-lg font-bold border border-slate-700">▼</button>
+                <button onpointerdown="triggerVirtualKey('ArrowRight')" class="h-11 bg-slate-800 active:bg-indigo-600 rounded-xl flex items-center justify-center text-lg font-bold border border-slate-700">▶</button>
+            </div>
+            <button onpointerdown="triggerVirtualKey(' ')" class="px-6 py-4 bg-indigo-600 active:bg-indigo-500 rounded-2xl font-bold text-sm shadow-lg">AKSİYON / ZIPLA</button>
+        </div>
+    </div>
+
+<script>
+// ==========================================
+// 1. SES MOTORU (Web Audio API - Harici dosya gerektirmez)
+// ==========================================
+let soundEnabled = true;
+let audioCtx = null;
+
+function initAudio() {
+    if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+}
+
+function playTone(freq = 440, type = 'sine', duration = 0.1, vol = 0.12) {
+    if (!soundEnabled) return;
+    try {
+        initAudio();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+    } catch (e) {}
+}
+
+function sfxScore() { playTone(660, 'triangle', 0.12, 0.15); setTimeout(() => playTone(880, 'triangle', 0.15, 0.15), 60); }
+function sfxHit() { playTone(160, 'sawtooth', 0.2, 0.18); }
+function sfxClick() { playTone(520, 'sine', 0.06, 0.1); }
+function sfxWin() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 'triangle', 0.2, 0.15), i * 90)); }
+
+function toggleSound() {
+    soundEnabled = !soundEnabled;
+    document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+    document.getElementById('soundLabel').textContent = soundEnabled ? 'Ses Açık' : 'Ses Kapalı';
+    if (soundEnabled) sfxClick();
+}
+
+// ==========================================
+// 2. VERİTABANI: 7 ARŞİV PROJESİ + 25 YENİ OYUN
+// ==========================================
+const ARCHIVE_PROJECTS = [
+    {
+        id: 'arc-1',
+        title: 'Rastgele Yön Belirleyici 01',
+        url: 'https://patatesbaba3169-afk.github.io/RASTGELE-Y-N-BEL-RLEY-C-01/',
+        icon: '🧭',
+        desc: 'Kararsız kaldığında yönünü ve kaderini belirleyen klasik pusula aracımız.',
+        tag: 'Araç / Şans'
+    },
+    {
+        id: 'arc-2',
+        title: 'Maç Simüle Edici',
+        url: 'https://patatesbaba3169-afk.github.io/MA-S-M-LE-ED-C-/',
+        icon: '⚽',
+        desc: 'Takımları kur, taktikleri ayarla ve heyecan dolu futbol maçlarını simüle et!',
+        tag: 'Spor / Simülasyon'
+    },
+    {
+        id: 'arc-3',
+        title: 'Savaş Kartı Oluşturucu',
+        url: 'https://patatesbaba3169-afk.github.io/SAVA-KARTI-OLU-TURUCU/',
+        icon: '🃏',
+        desc: 'Kendi efsanevi savaşçı kartlarını tasarla, güç puanlarını belirle.',
+        tag: 'Kart / Tasarım'
+    },
+    {
+        id: 'arc-4',
+        title: 'Sürgün Edilen Kralın İntikamı Editör',
+        url: 'https://patatesbaba3169-afk.github.io/S-RG-N-ED-LEN-KRALIN-NT-KAMI-ED-T-R/',
+        icon: '👑',
+        desc: 'Krallık senaryolarını ve epik savaş haritalarını düzenlediğin özel editör.',
+        tag: 'RPG / Editör'
+    },
+    {
+        id: 'arc-5',
+        title: 'Çağlar Arası Savaş',
+        url: 'https://patatesbaba3169-afk.github.io/-A-LAR-ARASI-SAVA-/',
+        icon: '⚔️',
+        desc: 'Taş devrinden geleceğe ordunu geliştir ve düşman üssünü yerle bir et!',
+        tag: 'Strateji / Savaş'
+    },
+    {
+        id: 'arc-6',
+        title: 'Çağlar Arası Savaş Simülatörü',
+        url: 'https://patatesbaba3169-afk.github.io/-a-lar-aras-sava-sim-let-r-/',
+        icon: '🛡️',
+        desc: 'Farklı çağların askerlerini dev meydan savaşlarında çarpıştır ve izle.',
+        tag: 'Savaş Simülatörü'
+    },
+    {
+        id: 'arc-7',
+        title: 'Çöp Adam Savaşları',
+        url: 'https://patatesbaba3169-afk.github.io/-p-adam-sava-lar-/',
+        icon: '🤺',
+        desc: 'Klasikleşmiş çöp adam ordularıyla aksiyon dolu meydan muharebeleri!',
+        tag: 'Aksiyon / Klasik'
+    }
+];
+
+const NEW_GAMES = [
+    { id: 'snake', title: 'Neon Yılan', category: 'Klasik', icon: '🐍', color: 'from-emerald-500 to-teal-700', hint: 'Ok tuşları veya kaydırma ile yılanı büyüt!', dpad: true },
+    { id: 'space', title: 'Uzay İstilacıları', category: 'Aksiyon', icon: '🚀', color: 'from-indigo-500 to-blue-700', hint: 'Sağ/Sol hareket et, Boşluk ile ateş et!', dpad: true },
+    { id: 'breakout', title: 'Tuğla Kırıcı', category: 'Klasik', icon: '🧱', color: 'from-rose-500 to-orange-700', hint: 'Fare veya dokunmatik ile raketi kontrol et.', dpad: false },
+    { id: 'flappy', title: 'Flappy Neon', category: 'Refleks', icon: '🐤', color: 'from-amber-400 to-yellow-600', hint: 'Tıkla veya Boşluk tuşuna basarak borulardan geç!', dpad: false },
+    { id: 'g2048', title: '2048 Bulmaca', category: 'Bulmaca', icon: '🔢', color: 'from-orange-500 to-amber-700', hint: 'Sayıları birleştirerek 2048 karesine ulaş!', dpad: true },
+    { id: 'mines', title: 'Mayın Tarlası', category: 'Bulmaca', icon: '💣', color: 'from-slate-500 to-slate-800', hint: 'Sol tıkla aç, Sağ tık (veya Bayrak modu) ile işaretle.', dpad: false },
+    { id: 'reflex', title: 'Refleks & Nişan Testi', category: 'Refleks', icon: '⚡', color: 'from-yellow-400 to-red-600', hint: 'Beliren neon hedeflere en hızlı şekilde tıkla!', dpad: false },
+    { id: 'memory', title: 'Hafıza Kartları', category: 'Bulmaca', icon: '🧠', color: 'from-purple-500 to-indigo-700', hint: 'Aynı emojileri en az hamlede eşleştir!', dpad: false },
+    { id: 'dino', title: 'Siber Dino Koşusu', category: 'Aksiyon', icon: '🦖', color: 'from-lime-500 to-emerald-700', hint: 'Tıkla veya Boşluk ile engellerin üzerinden atla!', dpad: false },
+    { id: 'pong', title: 'Neon Pong Düellosu', category: 'Klasik', icon: '🏓', color: 'from-cyan-500 to-blue-700', hint: 'Yapay zekaya karşı 5 sayıya ilk ulaşan kazanır!', dpad: false },
+    { id: 'mastermind', title: 'Şifre Kırıcı (4 Hane)', category: 'Bulmaca', icon: '🔐', color: 'from-fuchsia-500 to-purple-800', hint: '4 haneli gizli sayıyı ipuçlarıyla çöz!', dpad: false },
+    { id: 'mole', title: 'Köstebek Vurmaca', category: 'Refleks', icon: '🐹', color: 'from-amber-600 to-stone-800', hint: 'Deliklerden çıkan köstebeklere hızla vur!', dpad: false },
+    { id: 'meteor', title: 'Meteor Yağmuru', category: 'Aksiyon', icon: '☄️', color: 'from-red-600 to-rose-900', hint: 'Göktaşlarından kaç, mavi kalkanları topla!', dpad: true },
+    { id: 'simon', title: 'Simon Hafıza Işıkları', category: 'Bulmaca', icon: '🚥', color: 'from-blue-500 to-violet-700', hint: 'Yanan renk sırasını aklında tut ve tekrarla!', dpad: false },
+    { id: 'hangman', title: 'Adam Asmaca (TR)', category: 'Bulmaca', icon: '📝', color: 'from-teal-500 to-cyan-800', hint: 'Harfleri seçerek gizli Türkçe kelimeyi bul!', dpad: false },
+    { id: 'tictactoe', title: 'XOX Ustası', category: 'Klasik', icon: '❌', color: 'from-pink-500 to-rose-700', hint: 'Akıllı yapay zekaya karşı üçlü sıra yap!', dpad: false },
+    { id: 'stack', title: 'Kule İnşaatı', category: 'Refleks', icon: '🏗️', color: 'from-sky-500 to-indigo-700', hint: 'Tam zamanında tıklayarak gökdeleni yükselt!', dpad: false },
+    { id: 'stroop', title: 'Renk Avcısı', category: 'Refleks', icon: '🎨', color: 'from-violet-500 to-fuchsia-700', hint: 'Kelimenin yazısına değil, RENGİNE odaklan!', dpad: false },
+    { id: 'math', title: 'Hızlı Matematik', category: 'Bulmaca', icon: '➗', color: 'from-emerald-500 to-green-800', hint: 'Süre bitmeden doğru cevabı işaretle!', dpad: false },
+    { id: 'catcher', title: 'Altın Elma Yakalama', category: 'Refleks', icon: '🍎', color: 'from-red-500 to-amber-600', hint: 'Elmaları sepete topla, dinamitlerden kaç!', dpad: true },
+    { id: 'maze', title: 'Labirent Kaçışı', category: 'Bulmaca', icon: '🌀', color: 'from-indigo-600 to-slate-900', hint: 'Yeşil çıkış kapısına en kısa sürede ulaş!', dpad: true },
+    { id: 'rps', title: 'Taş Kağıt Makas Ligi', category: 'Klasik', icon: '✂️', color: 'from-amber-500 to-red-700', hint: '5 turluk turnuvada rakibini alt et!', dpad: false },
+    { id: 'jumper', title: 'Zıplayan Neon Top', category: 'Aksiyon', icon: '🏀', color: 'from-purple-500 to-pink-700', hint: 'Platformlara basarak uzayın derinliklerine çık!', dpad: true },
+    { id: 'aim', title: 'Nişancı Poligonu', category: 'Aksiyon', icon: '🎯', color: 'from-red-600 to-orange-700', hint: '30 saniyede en yüksek isabet skorunu yap!', dpad: false },
+    { id: 'clicker', title: 'Kozmik Madenci', category: 'Aksiyon', icon: '💎', color: 'from-cyan-400 to-indigo-700', hint: 'Kristale tıkla, otomatik robotlar satın al!', dpad: false }
+];
+
+const CATEGORIES = ['Tümü', 'Aksiyon', 'Bulmaca', 'Refleks', 'Klasik', 'Arşiv'];
+let selectedCategory = 'Tümü';
+
+// ==========================================
+// 3. REKOR & SKOR SİSTEMİ (LocalStorage)
+// ==========================================
+let highScores = JSON.parse(localStorage.getItem('patatesbaba_scores_v1') || '{}');
+
+function getHighScore(gameId) {
+    return highScores[gameId] || 0;
+}
+
+function updateScore(gameId, score) {
+    document.getElementById('modalScore').textContent = score;
+    const currentHigh = getHighScore(gameId);
+    if (score > currentHigh) {
+        highScores[gameId] = score;
+        localStorage.setItem('patatesbaba_scores_v1', JSON.stringify(highScores));
+        document.getElementById('modalHighScore').textContent = score;
+        updateGlobalStats();
+    }
+}
+
+function updateGlobalStats() {
+    const total = Object.values(highScores).reduce((a, b) => a + b, 0);
+    document.getElementById('totalGlobalScore').textContent = total.toLocaleString('tr-TR');
+}
+
+// ==========================================
+// 4. PORTAL ARAYÜZÜ OLUŞTURMA
+// ==========================================
+function renderCategories() {
+    const container = document.getElementById('categoryTabs');
+    container.innerHTML = CATEGORIES.map(cat => {
+        const active = selectedCategory === cat;
+        return `<button onclick="setCategory('${cat}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${
+            active
+                ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30 border border-indigo-400'
+                : 'bg-slate-900/80 text-slate-400 hover:text-white border border-slate-800 hover:border-slate-700'
+        }">${cat === 'Arşiv' ? '👑 Geçmiş Projeler (7)' : cat}</button>`;
+    }).join('');
+}
+
+function setCategory(cat) {
+    sfxClick();
+    selectedCategory = cat;
+    renderCategories();
+    renderGames();
+}
+
+function resetFilters() {
+    selectedCategory = 'Tümü';
+    document.getElementById('searchInput').value = '';
+    renderCategories();
+    renderGames();
+}
+
+function renderGames() {
+    const query = document.getElementById('searchInput').value.toLowerCase().trim();
+    const archiveSec = document.getElementById('archiveSection');
+    const newGamesSec = document.getElementById('newGamesSection');
+
+    // Arşiv Projelerini Filtrele
+    const filteredArchive = ARCHIVE_PROJECTS.filter(p =>
+        (selectedCategory === 'Tümü' || selectedCategory === 'Arşiv') &&
+        (p.title.toLowerCase().includes(query) || p.desc.toLowerCase().includes(query) || p.tag.toLowerCase().includes(query))
+    );
+
+    if (filteredArchive.length > 0) {
+        archiveSec.classList.remove('hidden');
+        document.getElementById('archiveGrid').innerHTML = filteredArchive.map(p => `
+            <a href="${p.url}" target="_blank" rel="noopener noreferrer" onclick="sfxClick()"
+               class="card-hover archive-card group flex flex-col justify-between p-4 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-amber-950/20 border border-amber-500/30">
+                <div>
+                    <div class="flex items-start justify-between gap-2 mb-3">
+                        <div class="w-12 h-12 rounded-xl bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-2xl group-hover:scale-110 transition">
+                            ${p.icon}
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500/10 text-amber-300 border border-amber-500/20">
+                            ${p.tag}
+                        </span>
+                    </div>
+                    <h3 class="font-bold text-base text-white group-hover:text-amber-300 transition mb-1">${p.title}</h3>
+                    <p class="text-xs text-slate-400 line-clamp-2">${p.desc}</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs font-bold text-amber-400">
+                    <span>Siteye Git</span>
+                    <span class="group-hover:translate-x-1 transition">↗</span>
+                </div>
+            </a>
+        `).join('');
+    } else {
+        archiveSec.classList.add('hidden');
+    }
+
+    // 25 Yeni Oyunu Filtrele
+    const filteredNew = NEW_GAMES.filter(g =>
+        (selectedCategory === 'Tümü' || selectedCategory === g.category) &&
+        (g.title.toLowerCase().includes(query) || g.category.toLowerCase().includes(query) || g.hint.toLowerCase().includes(query))
+    );
+
+    if (selectedCategory === 'Arşiv' && filteredNew.length === 0) {
+        newGamesSec.classList.add('hidden');
+    } else {
+        newGamesSec.classList.remove('hidden');
+        document.getElementById('filteredCountBadge').textContent = `${filteredNew.length} Oyun`;
+        document.getElementById('gamesGrid').innerHTML = filteredNew.map(g => {
+            const best = getHighScore(g.id);
+            return `
+            <div onclick="launchGame('${g.id}')"
+                 class="card-hover cursor-pointer group flex flex-col justify-between p-4 rounded-2xl bg-slate-900/90 border border-slate-800 relative overflow-hidden">
+                <div class="absolute -right-6 -top-6 w-24 h-24 rounded-full bg-gradient-to-br ${g.color} opacity-15 blur-xl group-hover:opacity-30 transition"></div>
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br ${g.color} flex items-center justify-center text-2xl shadow-md group-hover:scale-110 transition">
+                            ${g.icon}
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">
+                            ${g.category}
+                        </span>
+                    </div>
+                    <h3 class="font-bold text-base text-white group-hover:text-indigo-300 transition">${g.title}</h3>
+                    <p class="text-xs text-slate-400 mt-1 line-clamp-2">${g.hint}</p>
+                </div>
+                <div class="mt-4 pt-3 border-t border-slate-800/80 flex items-center justify-between text-xs">
+                    <span class="text-slate-400">Rekor: <strong class="text-amber-400">${best}</strong></span>
+                    <span class="font-bold text-indigo-400 group-hover:translate-x-1 transition">OYNA ▶</span>
+                </div>
+            </div>
+        `}).join('');
+    }
+}
+
+// ==========================================
+// 5. RASTGELE OYUN SEÇİCİ RUULET
+// ==========================================
+let rouletteInterval = null;
+
+function openRandomRoulette() {
+    sfxClick();
+    const modal = document.getElementById('rouletteModal');
+    const actions = document.getElementById('rouletteActions');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+    actions.classList.add('hidden');
+
+    const allPool = [
+        ...NEW_GAMES.map(g => ({ ...g, isExternal: false })),
+        ...ARCHIVE_PROJECTS.map(a => ({ ...a, isExternal: true }))
+    ];
+
+    let ticks = 0;
+    clearInterval(rouletteInterval);
+    rouletteInterval = setInterval(() => {
+        const rand = allPool[Math.floor(Math.random() * allPool.length)];
+        document.getElementById('rouletteIcon').textContent = rand.icon;
+        document.getElementById('rouletteTitle').textContent = rand.title;
+        document.getElementById('rouletteType').textContent = rand.isExternal ? '👑 Geçmiş Arşiv Projesi' : `🕹️ Arcade (${rand.category})`;
+        playTone(300 + (ticks * 25), 'sine', 0.05, 0.08);
+        ticks++;
+        if (ticks >= 18) {
+            clearInterval(rouletteInterval);
+            sfxWin();
+            actions.classList.remove('hidden');
+            const playBtn = document.getElementById('roulettePlayBtn');
+            playBtn.onclick = () => {
+                closeRoulette();
+                if (rand.isExternal) {
+                    window.open(rand.url, '_blank', 'noopener,noreferrer');
+                } else {
+                    launchGame(rand.id);
+                }
+            };
+        }
+    }, 85);
+}
+
+function closeRoulette() {
+    clearInterval(rouletteInterval);
+    const modal = document.getElementById('rouletteModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+}
+
+// ==========================================
+// 6. OYUN YÖNETİCİSİ & TEMİZLİK MOTORU
+// ==========================================
+let currentGameId = null;
+let activeCleanup = null;
+let virtualKeyHandler = null;
+
+function cleanupCurrentGame() {
+    if (typeof activeCleanup === 'function') {
+        try { activeCleanup(); } catch (e) {}
+    }
+    activeCleanup = null;
+    virtualKeyHandler = null;
+}
+
+function triggerVirtualKey(key) {
+    if (typeof virtualKeyHandler === 'function') {
+        virtualKeyHandler(key);
+    }
+}
+
+function launchGame(gameId) {
+    sfxClick();
+    cleanupCurrentGame();
+    currentGameId = gameId;
+    const meta = NEW_GAMES.find(g => g.id === gameId);
+    if (!meta) return;
+
+    document.getElementById('modalGameIcon').textContent = meta.icon;
+    document.getElementById('modalGameTitle').textContent = meta.title;
+    document.getElementById('modalGameHint').textContent = meta.hint;
+    document.getElementById('modalScore').textContent = '0';
+    document.getElementById('modalHighScore').textContent = getHighScore(gameId);
+
+    const mobileBar = document.getElementById('mobileControls');
+    if (meta.dpad) {
+        mobileBar.classList.remove('hidden');
+        mobileBar.classList.add('flex');
+    } else {
+        mobileBar.classList.add('hidden');
+        mobileBar.classList.remove('flex');
+    }
+
+    const modal = document.getElementById('gameModal');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+
+    const stage = document.getElementById('gameStage');
+    stage.innerHTML = '';
+
+    // İlgili oyunu başlat
+    if (GAME_ENGINES[gameId]) {
+        activeCleanup = GAME_ENGINES[gameId](stage, (newScore) => updateScore(gameId, newScore));
+    }
+}
+
+function restartCurrentGame() {
+    if (currentGameId) launchGame(currentGameId);
+}
+
+function closeGameModal() {
+    sfxClick();
+    cleanupCurrentGame();
+    currentGameId = null;
+    const modal = document.getElementById('gameModal');
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+    renderGames();
+}
+
+// ==========================================
+// 7. 25 ADET TAM OYNANABİLİR OYUN MOTORU
+// ==========================================
+const GAME_ENGINES = {
+
+    // 1. NEON YILAN
+    snake(stage, onScore) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 400; canvas.height = 400;
+        canvas.className = 'rounded-2xl border-2 border-emerald-500/40 bg-slate-950 shadow-2xl max-w-full max-h-[65vh]';
+        stage.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+
+        const grid = 20, count = 20;
+        let snake = [{x: 10, y: 10}, {x: 9, y: 10}, {x: 8, y: 10}];
+        let dx = 1, dy = 0, nextDx = 1, nextDy = 0;
+        let food = {x: 15, y: 10};
+        let score = 0, alive = true;
+
+        function spawnFood() {
+            food = { x: Math.floor(Math.random() * count), y: Math.floor(Math.random() * count) };
+            if (snake.some(s => s.x === food.x && s.y === food.y)) spawnFood();
+        }
+
+        function setDir(k) {
+            if ((k === 'ArrowUp' || k === 'w') && dy === 0) { nextDx = 0; nextDy = -1; }
+            if ((k === 'ArrowDown' || k === 's') && dy === 0) { nextDx = 0; nextDy = 1; }
+            if ((k === 'ArrowLeft' || k === 'a') && dx === 0) { nextDx = -1; nextDy = 0; }
+            if ((k === 'ArrowRight' || k === 'd') && dx === 0) { nextDx = 1; nextDy = 0; }
+        }
+
+        const keyFn = e => setDir(e.key);
+        window.addEventListener('keydown', keyFn);
+        virtualKeyHandler = setDir;
+
+        const loop = setInterval(() => {
+            if (!alive) return;
+            dx = nextDx; dy = nextDy;
+            const head = { x: (snake[0].x + dx + count) % count, y: (snake[0].y + dy + count) % count };
+            if (snake.some(s => s.x === head.x && s.y === head.y)) {
+                alive = false; sfxHit();
+                ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(0,0,400,400);
+                ctx.fillStyle = '#f43f5e'; ctx.font = 'bold 28px Orbitron'; ctx.textAlign = 'center';
+                ctx.fillText('OYUN BİTTİ!', 200, 190);
+                ctx.fillStyle = '#fff'; ctx.font = '16px Inter';
+                ctx.fillText('Yeniden oynamak için Yenile butonuna bas', 200, 225);
+                return;
+            }
+            snake.unshift(head);
+            if (head.x === food.x && head.y === food.y) {
+                score += 10; onScore(score); sfxScore(); spawnFood();
+            } else {
+                snake.pop();
+            }
+
+            ctx.fillStyle = '#050811'; ctx.fillRect(0, 0, 400, 400);
+            ctx.strokeStyle = '#0f172a';
+            for(let i=0;i<count;i++){ ctx.beginPath(); ctx.moveTo(i*grid,0); ctx.lineTo(i*grid,400); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0,i*grid); ctx.lineTo(400,i*grid); ctx.stroke(); }
+
+            // Yem
+            ctx.fillStyle = '#f43f5e'; ctx.shadowBlur = 12; ctx.shadowColor = '#f43f5e';
+            ctx.beginPath(); ctx.arc(food.x*grid+10, food.y*grid+10, 7, 0, Math.PI*2); ctx.fill();
+
+            // Yılan
+            snake.forEach((s, idx) => {
+                ctx.fillStyle = idx === 0 ? '#34d399' : '#10b981';
+                ctx.shadowColor = '#10b981'; ctx.shadowBlur = idx === 0 ? 15 : 5;
+                ctx.fillRect(s.x*grid+1, s.y*grid+1, grid-2, grid-2);
+            });
+            ctx.shadowBlur = 0;
+        }, 110);
+
+        return () => { clearInterval(loop); window.removeEventListener('keydown', keyFn); };
+    },
+
+    // 2. UZAY İSTİLACILARI
+    space(stage, onScore) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 420; canvas.height = 480;
+        canvas.className = 'rounded-2xl border-2 border-indigo-500/40 bg-slate-950 max-w-full max-h-[65vh]';
+        stage.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+
+        let ship = { x: 190, y: 430, w: 40, h: 24 };
+        let bullets = [], enemies = [], score = 0, alive = true, wave = 1;
+        let keys = {};
+
+        function spawnWave() {
+            enemies = [];
+            for (let r = 0; r < 3; r++) {
+                for (let c = 0; c < 6; c++) {
+                    enemies.push({ x: 45 + c * 58, y: 40 + r * 42, w: 32, h: 22, dir: 1 });
+                }
+            }
+        }
+        spawnWave();
+
+        function shoot() {
+            if (!alive) return;
+            bullets.push({ x: ship.x + ship.w / 2 - 2, y: ship.y - 8, w: 4, h: 12 });
+            playTone(750, 'square', 0.06, 0.08);
+        }
+
+        const kd = e => { keys[e.key] = true; if (e.key === ' ') shoot(); };
+        const ku = e => { keys[e.key] = false; };
+        window.addEventListener('keydown', kd);
+        window.addEventListener('keyup', ku);
+        virtualKeyHandler = k => {
+            if (k === 'ArrowLeft') ship.x = Math.max(10, ship.x - 28);
+            if (k === 'ArrowRight') ship.x = Math.min(370, ship.x + 28);
+            if (k === ' ') shoot();
+        };
+
+        let raf;
+        function loop() {
+            if (!alive) return;
+            if (keys['ArrowLeft'] || keys['a']) ship.x = Math.max(10, ship.x - 5);
+            if (keys['ArrowRight'] || keys['d']) ship.x = Math.min(370, ship.x + 5);
+
+            ctx.fillStyle = '#04060e'; ctx.fillRect(0, 0, 420, 480);
+
+            // Gemi
+            ctx.fillStyle = '#6366f1';
+            ctx.beginPath(); ctx.moveTo(ship.x + 20, ship.y); ctx.lineTo(ship.x + 40, ship.y + 24); ctx.lineTo(ship.x, ship.y + 24); ctx.fill();
+
+            // Mermiler
+            bullets.forEach(b => b.y -= 7);
+            bullets = bullets.filter(b => b.y > -15);
+            ctx.fillStyle = '#38bdf8';
+            bullets.forEach(b => ctx.fillRect(b.x, b.y, b.w, b.h));
+
+            // Düşmanlar
+            let hitEdge = false;
+            enemies.forEach(en => {
+                en.x += en.dir * (1.2 + wave * 0.25);
+                if (en.x < 10 || en.x + en.w > 410) hitEdge = true;
+            });
+            if (hitEdge) enemies.forEach(en => { en.dir *= -1; en.y += 16; });
+
+            enemies.forEach((en, ei) => {
+                ctx.fillStyle = '#f43f5e';
+                ctx.fillRect(en.x, en.y, en.w, en.h);
+                if (en.y + en.h >= ship.y) {
+                    alive = false; sfxHit();
+                    ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillRect(0,0,420,480);
+                    ctx.fillStyle = '#f43f5e'; ctx.font = 'bold 26px Orbitron'; ctx.textAlign = 'center';
+                    ctx.fillText('İSTİLA BAŞARILI!', 210, 230);
+                }
+                bullets.forEach((b, bi) => {
+                    if (b.x < en.x + en.w && b.x + b.w > en.x && b.y < en.y + en.h && b.y + b.h > en.y) {
+                        enemies.splice(ei, 1);
+                        bullets.splice(bi, 1);
+                        score += 20; onScore(score); sfxScore();
+                    }
+                });
+            });
+
+            if (enemies.length === 0 && alive) { wave++; spawnWave(); }
+            raf = requestAnimationFrame(loop);
+        }
+        raf = requestAnimationFrame(loop);
+        return () => { cancelAnimationFrame(raf); window.removeEventListener('keydown', kd); window.removeEventListener('keyup', ku); };
+    },
+
+    // 3. TUĞLA KIRICI (BREAKOUT)
+    breakout(stage, onScore) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 420; canvas.height = 460;
+        canvas.className = 'rounded-2xl border-2 border-rose-500/40 bg-slate-950 max-w-full max-h-[70vh] cursor-none';
+        stage.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+
+        let paddle = { x: 165, w: 90, h: 12 };
+        let ball = { x: 210, y: 380, dx: 3.5, dy: -3.5, r: 7 };
+        let bricks = [], score = 0, alive = true;
+        const colors = ['#f43f5e', '#fb923c', '#facc15', '#34d399', '#38bdf8'];
+
+        function initBricks() {
+            bricks = [];
+            for (let r = 0; r < 5; r++) {
+                for (let c = 0; c < 7; c++) {
+                    bricks.push({ x: 14 + c * 57, y: 35 + r * 24, w: 51, h: 16, color: colors[r], alive: true });
+                }
+            }
+        }
+        initBricks();
+
+        const move = e => {
+            const rect = canvas.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const relX = (clientX - rect.left) * (canvas.width / rect.width);
+            paddle.x = Math.max(0, Math.min(canvas.width - paddle.w, relX - paddle.w / 2));
+        };
+        canvas.addEventListener('mousemove', move);
+        canvas.addEventListener('touchmove', move, { passive: true });
+
+        let raf;
+        function loop() {
+            if (!alive) return;
+            ctx.fillStyle = '#060812'; ctx.fillRect(0, 0, 420, 460);
+
+            ball.x += ball.dx; ball.y += ball.dy;
+            if (ball.x < ball.r || ball.x > 420 - ball.r) { ball.dx *= -1; playTone(400, 'sine', 0.04, 0.08); }
+            if (ball.y < ball.r) { ball.dy *= -1; playTone(400, 'sine', 0.04, 0.08); }
+
+            // Raket çarpışma
+            if (ball.y + ball.r >= 430 && ball.y - ball.r <= 442 && ball.x >= paddle.x && ball.x <= paddle.x + paddle.w) {
+                ball.dy = -Math.abs(ball.dy);
+                const hitPoint = (ball.x - (paddle.x + paddle.w / 2)) / (paddle.w / 2);
+                ball.dx = hitPoint * 5;
+                playTone(520, 'triangle', 0.06, 0.1);
+            }
+
+            if (ball.y > 465) {
+                alive = false; sfxHit();
+                ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillRect(0,0,420,460);
+                ctx.fillStyle = '#f43f5e'; ctx.font = 'bold 26px Orbitron'; ctx.textAlign = 'center';
+                ctx.fillText('TOP DÜŞTÜ!', 210, 220);
+                return;
+            }
+
+            let remaining = 0;
+            bricks.forEach(b => {
+                if (!b.alive) return;
+                remaining++;
+                ctx.fillStyle = b.color;
+                ctx.fillRect(b.x, b.y, b.w, b.h);
+                if (ball.x > b.x && ball.x < b.x + b.w && ball.y > b.y && ball.y < b.y + b.h) {
+                    b.alive = false; ball.dy *= -1; score += 15; onScore(score); sfxScore();
+                }
+            });
+            if (remaining === 0) { initBricks(); ball.dy *= 1.1; }
+
+            ctx.fillStyle = '#e2e8f0'; ctx.fillRect(paddle.x, 430, paddle.w, paddle.h);
+            ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2); ctx.fill();
+            raf = requestAnimationFrame(loop);
+        }
+        raf = requestAnimationFrame(loop);
+        return () => cancelAnimationFrame(raf);
+    },
+
+    // 4. FLAPPY NEON
+    flappy(stage, onScore) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 360; canvas.height = 480;
+        canvas.className = 'rounded-2xl border-2 border-amber-500/40 bg-slate-950 max-w-full max-h-[70vh] cursor-pointer';
+        stage.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+
+        let bird = { y: 220, vy: 0 }, pipes = [], frame = 0, score = 0, alive = true;
+        const flap = () => { if (alive) { bird.vy = -6.8; playTone(480, 'sine', 0.08, 0.1); } };
+        canvas.addEventListener('pointerdown', flap);
+        const kd = e => { if (e.key === ' ' || e.key === 'ArrowUp') flap(); };
+        window.addEventListener('keydown', kd);
+
+        let raf;
+        function loop() {
+            if (!alive) return;
+            frame++;
+            bird.vy += 0.36; bird.y += bird.vy;
+
+            if (frame % 95 === 0) {
+                const topH = 60 + Math.random() * 210;
+                pipes.push({ x: 360, top: topH, gap: 130, passed: false });
+            }
+
+            ctx.fillStyle = '#070b14'; ctx.fillRect(0, 0, 360, 480);
+
+            pipes.forEach(p => {
+                p.x -= 2.6;
+                ctx.fillStyle = '#10b981';
+                ctx.fillRect(p.x, 0, 50, p.top);
+                ctx.fillRect(p.x, p.top + p.gap, 50, 480 - (p.top + p.gap));
+
+                if (!p.passed && p.x + 50 < 70) { p.passed = true; score++; onScore(score); sfxScore(); }
+                if (70 + 14 > p.x && 70 - 14 < p.x + 50 && (bird.y - 14 < p.top || bird.y + 14 > p.top + p.gap)) alive = false;
+            });
+            pipes = pipes.filter(p => p.x > -60);
+
+            if (bird.y > 470 || bird.y < 10) alive = false;
+
+            ctx.fillStyle = '#fbbf24';
+            ctx.beginPath(); ctx.arc(70, bird.y, 14, 0, Math.PI * 2); ctx.fill();
+
+            if (!alive) {
+                sfxHit();
+                ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(0,0,360,480);
+                ctx.fillStyle = '#fbbf24'; ctx.font = 'bold 26px Orbitron'; ctx.textAlign = 'center';
+                ctx.fillText('ÇAKILDIN!', 180, 230);
+                return;
+            }
+            raf = requestAnimationFrame(loop);
+        }
+        raf = requestAnimationFrame(loop);
+        return () => { cancelAnimationFrame(raf); window.removeEventListener('keydown', kd); };
+    },
+
+    // 5. 2048 BULMACA
+    g2048(stage, onScore) {
+        let board = Array(4).fill().map(() => Array(4).fill(0));
+        let score = 0;
+        const wrap = document.createElement('div');
+        wrap.className = 'p-4 bg-slate-900 rounded-2xl border border-slate-700 grid grid-cols-4 gap-2.5 w-80 sm:w-96 aspect-square';
+        stage.appendChild(wrap);
+
+        const colors = {
+            0: 'bg-slate-800/70 text-transparent',
+            2: 'bg-slate-200 text-slate-900',
+            4: 'bg-amber-200 text-slate-900',
+            8: 'bg-orange-400 text-white',
+            16: 'bg-orange-500 text-white',
+            32: 'bg-rose-500 text-white',
+            64: 'bg-red-600 text-white',
+            128: 'bg-yellow-400 text-slate-900',
+            256: 'bg-yellow-500 text-white',
+            512: 'bg-emerald-500 text-white',
+            1024: 'bg-indigo-500 text-white',
+            2048: 'bg-purple-600 text-white'
+        };
+
+        function addTile() {
+            let empty = [];
+            for (let r=0; r<4; r++) for (let c=0; c<4; c++) if (board[r][c] === 0) empty.push([r,c]);
+            if (empty.length) {
+                const [r, c] = empty[Math.floor(Math.random() * empty.length)];
+                board[r][c] = Math.random() < 0.9 ? 2 : 4;
+            }
+        }
+
+        function draw() {
+            wrap.innerHTML = board.flat().map(v => `
+                <div class="rounded-xl flex items-center justify-center font-arcade font-black text-xl sm:text-2xl transition-all ${colors[v] || 'bg-pink-600 text-white'}">
+                    ${v || ''}
+                </div>
+            `).join('');
+        }
+
+        function slide(row) {
+            let arr = row.filter(v => v);
+            for (let i = 0; i < arr.length - 1; i++) {
+                if (arr[i] === arr[i+1]) {
+                    arr[i] *= 2; score += arr[i]; onScore(score); sfxScore();
+                    arr[i+1] = 0;
+                }
+            }
+            arr = arr.filter(v => v);
+            while (arr.length < 4) arr.push(0);
+            return arr;
+        }
+
+        function move(dir) {
+            let old = JSON.stringify(board);
+            if (dir === 'ArrowLeft') board = board.map(r => slide(r));
+            if (dir === 'ArrowRight') board = board.map(r => slide(r.reverse()).reverse());
+            if (dir === 'ArrowUp') {
+                for (let c=0; c<4; c++) {
+                    let col = slide([board[0][c], board[1][c], board[2][c], board[3][c]]);
+                    for (let r=0; r<4; r++) board[r][c] = col[r];
+                }
+            }
+            if (dir === 'ArrowDown') {
+                for (let c=0; c<4; c++) {
+                    let col = slide([board[3][c], board[2][c], board[1][c], board[0][c]]).reverse();
+                    for (let r=0; r<4; r++) board[r][c] = col[r];
+                }
+            }
+            if (old !== JSON.stringify(board)) { addTile(); draw(); playTone(380, 'sine', 0.05, 0.08); }
+        }
+
+        addTile(); addTile(); draw();
+        const kd = e => { if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)) move(e.key); };
+        window.addEventListener('keydown', kd);
+        virtualKeyHandler = move;
+        return () => window.removeEventListener('keydown', kd);
+    },
+
+    // 6. MAYIN TARLASI
+    mines(stage, onScore) {
+        const size = 9, mineCount = 10;
+        let flagMode = false, gameOver = false, revealedCount = 0;
+        const container = document.createElement('div');
+        container.className = 'flex flex-col items-center gap-3';
+        const toggleBtn = document.createElement('button');
+        toggleBtn.className = 'px-4 py-2 rounded-xl bg-slate-800 border border-slate-600 text-xs font-bold text-amber-400';
+        toggleBtn.textContent = '🚩 Bayrak Modu: KAPALI (Tıkla Aç)';
+        toggleBtn.onclick = () => {
+            flagMode = !flagMode;
+            toggleBtn.textContent = flagMode ? '🚩 Bayrak Modu: AÇIK (Mayın İşaretle)' : '🚩 Bayrak Modu: KAPALI (Tıkla Aç)';
+        };
+        const gridEl = document.createElement('div');
+        gridEl.className = 'grid grid-cols-9 gap-1 p-3 bg-slate-900 rounded-2xl border border-slate-700';
+        container.append(toggleBtn, gridEl);
+        stage.appendChild(container);
+
+        let cells = Array(size * size).fill().map((_, i) => ({ i, mine: false, open: false, flag: false, count: 0 }));
+        let placed = 0;
+        while (placed < mineCount) {
+            let idx = Math.floor(Math.random() * cells.length);
+            if (!cells[idx].mine) { cells[idx].mine = true; placed++; }
+        }
+        const neighbors = idx => {
+            const r = Math.floor(idx / size), c = idx % size, res = [];
+            for (let dr=-1; dr<=1; dr++) for (let dc=-1; dc<=1; dc++) {
+                if (!dr && !dc) continue;
+                let nr = r+dr, nc = c+dc;
+                if (nr>=0 && nr<size && nc>=0 && nc<size) res.push(nr*size+nc);
+            }
+            return res;
+        };
+        cells.forEach(c => { c.count = neighbors(c.i).filter(n => cells[n].mine).length; });
+
+        function reveal(idx) {
+            const c = cells[idx];
+            if (c.open || c.flag || gameOver) return;
+            c.open = true;
+            if (c.mine) {
+                gameOver = true; sfxHit();
+                cells.forEach(x => { if (x.mine) x.open = true; });
+                render(); return;
+            }
+            revealedCount++; onScore(revealedCount * 10); sfxClick();
+            if (c.count === 0) neighbors(idx).forEach(n => reveal(n));
+            if (revealedCount === size * size - mineCount) { gameOver = true; sfxWin(); onScore(1000); }
+        }
+
+        function render() {
+            gridEl.innerHTML = '';
+            cells.forEach(c => {
+                const b = document.createElement('button');
+                b.className = `w-8 h-8 sm:w-9 sm:h-9 rounded-lg font-bold text-sm flex items-center justify-center transition ${
+                    c.open ? (c.mine ? 'bg-rose-600 text-white' : 'bg-slate-800 text-indigo-300') : 'bg-slate-700 hover:bg-slate-600'
+                }`;
+                b.textContent = c.open ? (c.mine ? '💣' : (c.count || '')) : (c.flag ? '🚩' : '');
+                b.onclick = () => {
+                    if (gameOver) return;
+                    if (flagMode) { c.flag = !c.flag; sfxClick(); render(); }
+                    else { reveal(c.i); render(); }
+                };
+                b.oncontextmenu = e => { e.preventDefault(); if (!c.open && !gameOver) { c.flag = !c.flag; render(); } };
+                gridEl.appendChild(b);
+            });
+        }
+        render();
+        return () => {};
+    },
+
+    // 7. REFLEKS & NİŞAN TESTİ
+    reflex(stage, onScore) {
+        let score = 0, timeLeft = 20;
+        const box = document.createElement('div');
+        box.className = 'relative w-full max-w-md h-96 bg-slate-900 rounded-2xl border-2 border-yellow-500/40 overflow-hidden';
+        const timerBadge = document.createElement('div');
+        timerBadge.className = 'absolute top-3 left-3 px-3 py-1 rounded-lg bg-slate-950/90 text-xs font-bold text-yellow-400 z-10';
+        timerBadge.textContent = `Süre: ${timeLeft}s`;
+        const target = document.createElement('button');
+        target.className = 'absolute w-14 h-14 rounded-full bg-gradient-to-br from-yellow-400 to-rose-600 shadow-lg shadow-rose-500/50 flex items-center justify-center text-xl transform -translate-x-1/2 -translate-y-1/2 active:scale-90 transition-transform cursor-pointer';
+        target.textContent = '⚡';
+
+        function moveTarget() {
+            target.style.left = (15 + Math.random() * 70) + '%';
+            target.style.top = (20 + Math.random() * 65) + '%';
+        }
+        target.onpointerdown = () => {
+            if (timeLeft <= 0) return;
+            score += 25; onScore(score); sfxScore(); moveTarget();
+        };
+        moveTarget();
+        box.append(timerBadge, target);
+        stage.appendChild(box);
+
+        const iv = setInterval(() => {
+            timeLeft--;
+            timerBadge.textContent = `Süre: ${timeLeft}s`;
+            if (timeLeft <= 0) {
+                clearInterval(iv);
+                target.remove();
+                timerBadge.textContent = 'SÜRE DOLDU! Skorun kaydedildi.';
+                sfxWin();
+            }
+        }, 1000);
+        return () => clearInterval(iv);
+    },
+
+    // 8. HAFIZA KARTLARI
+    memory(stage, onScore) {
+        const icons = ['🚀','🔥','💎','👑','⚡','🐉','🎯','🍀'];
+        let deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
+        let flipped = [], matched = 0, moves = 0, lock = false;
+
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-4 gap-3 p-4 bg-slate-900 rounded-2xl border border-purple-500/40';
+        stage.appendChild(grid);
+
+        deck.forEach((icon, idx) => {
+            const card = document.createElement('button');
+            card.className = 'w-16 h-16 sm:w-20 sm:h-20 rounded-xl bg-slate-800 border border-slate-700 text-2xl sm:text-3xl flex items-center justify-center transition transform hover:scale-105 cursor-pointer';
+            card.textContent = '❓';
+            card.onclick = () => {
+                if (lock || card.dataset.done || flipped.includes(card)) return;
+                sfxClick();
+                card.textContent = icon;
+                card.classList.add('bg-indigo-600/30', 'border-indigo-400');
+                flipped.push({ card, icon });
+                if (flipped.length === 2) {
+                    moves++; lock = true;
+                    if (flipped[0].icon === flipped[1].icon) {
+                        flipped.forEach(f => { f.card.dataset.done = '1'; f.card.classList.replace('bg-indigo-600/30', 'bg-emerald-600/30'); });
+                        matched++; sfxScore();
+                        onScore(Math.max(100, 1000 - moves * 25));
+                        flipped = []; lock = false;
+                        if (matched === icons.length) sfxWin();
+                    } else {
+                        setTimeout(() => {
+                            flipped.forEach(f => { f.card.textContent = '❓'; f.card.classList.remove('bg-indigo-600/30', 'border-indigo-400'); });
+                            flipped = []; lock = false;
+                        }, 650);
+                    }
+                }
+            };
+            grid.appendChild(card);
+        });
+        return () => {};
+    },
+
+    // 9. SİBER DİNO KOŞUSU
+    dino(stage, onScore) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 480; canvas.height = 240;
+        canvas.className = 'rounded-2xl border-2 border-lime-500/40 bg-slate-950 max-w-full cursor-pointer';
+        stage.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+
+        let dino = { y: 170, vy: 0, grounded: true };
+        let obs = [], score = 0, frame = 0, alive = true;
+        const jump = () => { if (dino.grounded && alive) { dino.vy = -10.5; dino.grounded = false; playTone(520, 'square', 0.08, 0.1); } };
+        canvas.addEventListener('pointerdown', jump);
+        const kd = e => { if (e.key === ' ' || e.key === 'ArrowUp') jump(); };
+        window.addEventListener('keydown', kd);
+
+        let raf;
+        function loop() {
+            if (!alive) return;
+            frame++;
+            if (frame % 10 === 0) { score++; onScore(score); }
+            dino.vy += 0.55; dino.y += dino.vy;
+            if (dino.y >= 170) { dino.y = 170; dino.vy = 0; dino.grounded = true; }
+
+            if (frame % 75 === 0) obs.push({ x: 490, w: 18 + Math.random() * 14, h: 30 + Math.random() * 15 });
+
+            ctx.fillStyle = '#060a12'; ctx.fillRect(0, 0, 480, 240);
+            ctx.strokeStyle = '#334155'; ctx.beginPath(); ctx.moveTo(0, 205); ctx.lineTo(480, 205); ctx.stroke();
+
+            ctx.fillStyle = '#84cc16'; ctx.fillRect(50, dino.y, 28, 35);
+
+            obs.forEach(o => {
+                o.x -= (5 + score * 0.015);
+                ctx.fillStyle = '#f43f5e'; ctx.fillRect(o.x, 205 - o.h, o.w, o.h);
+                if (50 < o.x + o.w && 78 > o.x && dino.y + 35 > 205 - o.h) alive = false;
+            });
+            obs = obs.filter(o => o.x > -40);
+
+            if (!alive) {
+                sfxHit();
+                ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(0,0,480,240);
+                ctx.fillStyle = '#f43f5e'; ctx.font = 'bold 24px Orbitron'; ctx.textAlign = 'center';
+                ctx.fillText('ENGEL ÇARPMASI!', 240, 125);
+                return;
+            }
+            raf = requestAnimationFrame(loop);
+        }
+        raf = requestAnimationFrame(loop);
+        return () => { cancelAnimationFrame(raf); window.removeEventListener('keydown', kd); };
+    },
+
+    // 10. NEON PONG DÜELLOSU
+    pong(stage, onScore) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 460; canvas.height = 300;
+        canvas.className = 'rounded-2xl border-2 border-cyan-500/40 bg-slate-950 max-w-full cursor-none';
+        stage.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+
+        let p1 = 115, p2 = 115, ball = { x: 230, y: 150, dx: 4, dy: 3 }, score = 0;
+        const move = e => {
+            const rect = canvas.getBoundingClientRect();
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+            p1 = Math.max(0, Math.min(230, (clientY - rect.top) * (300 / rect.height) - 35));
+        };
+        canvas.addEventListener('mousemove', move);
+        canvas.addEventListener('touchmove', move, { passive: true });
+
+        let raf;
+        function loop() {
+            ball.x += ball.dx; ball.y += ball.dy;
+            if (ball.y < 8 || ball.y > 292) ball.dy *= -1;
+            p2 += (ball.y - (p2 + 35)) * 0.085;
+
+            if (ball.x < 24 && ball.y > p1 && ball.y < p1 + 70) { ball.dx = Math.abs(ball.dx) * 1.04; playTone(500, 'sine', 0.05, 0.1); }
+            if (ball.x > 436 && ball.y > p2 && ball.y < p2 + 70) { ball.dx = -Math.abs(ball.dx); playTone(400, 'sine', 0.05, 0.1); }
+
+            if (ball.x < 0) { sfxHit(); ball = { x: 230, y: 150, dx: 4, dy: 3 }; }
+            if (ball.x > 460) { score += 50; onScore(score); sfxScore(); ball = { x: 230, y: 150, dx: -4, dy: -3 }; }
+
+            ctx.fillStyle = '#050914'; ctx.fillRect(0, 0, 460, 300);
+            ctx.fillStyle = '#38bdf8'; ctx.fillRect(10, p1, 10, 70);
+            ctx.fillStyle = '#f43f5e'; ctx.fillRect(440, p2, 10, 70);
+            ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(ball.x, ball.y, 7, 0, Math.PI * 2); ctx.fill();
+            raf = requestAnimationFrame(loop);
+        }
+        raf = requestAnimationFrame(loop);
+        return () => cancelAnimationFrame(raf);
+    },
+
+    // 11. ŞİFRE KIRICI (4 HANELİ KOD)
+    mastermind(stage, onScore) {
+        const secret = Array(4).fill().map(() => Math.floor(Math.random() * 10)).join('');
+        let attempts = 0;
+        const box = document.createElement('div');
+        box.className = 'w-full max-w-sm bg-slate-900 p-5 rounded-2xl border border-fuchsia-500/40 space-y-4';
+        box.innerHTML = `
+            <p class="text-xs text-slate-300 text-center">0-9 arası 4 haneli gizli şifreyi tahmin et!<br><span class="text-emerald-400">🟩 Doğru Yer</span> | <span class="text-amber-400">🟨 Yanlış Yer</span></p>
+            <div class="flex gap-2">
+                <input id="mmInput" maxlength="4" placeholder="1234" class="flex-1 px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-center font-arcade text-xl tracking-widest text-white">
+                <button id="mmBtn" class="px-5 py-2.5 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 font-bold text-sm">DENE</button>
+            </div>
+            <div id="mmLog" class="space-y-2 max-h-56 overflow-y-auto text-sm"></div>
+        `;
+        stage.appendChild(box);
+        const inp = box.querySelector('#mmInput');
+        const log = box.querySelector('#mmLog');
+
+        box.querySelector('#mmBtn').onclick = () => {
+            const val = inp.value.trim();
+            if (!/^\d{4}$/.test(val)) return;
+            attempts++;
+            let exact = 0, partial = 0;
+            let sArr = secret.split(''), gArr = val.split('');
+            for (let i=0; i<4; i++) if (gArr[i] === sArr[i]) { exact++; sArr[i] = gArr[i] = null; }
+            for (let i=0; i<4; i++) if (gArr[i] && sArr.includes(gArr[i])) { partial++; sArr[sArr.indexOf(gArr[i])] = null; }
+
+            const row = document.createElement('div');
+            row.className = 'flex justify-between items-center px-3 py-2 rounded-lg bg-slate-950 border border-slate-800';
+            row.innerHTML = `<span class="font-arcade font-bold">${val}</span><span>🟩 ${exact} &nbsp; 🟨 ${partial}</span>`;
+            log.prepend(row);
+            inp.value = '';
+            if (exact === 4) {
+                sfxWin(); onScore(Math.max(100, 1000 - attempts * 80));
+                log.innerHTML = `<div class="p-3 rounded-xl bg-emerald-500/20 text-emerald-300 font-bold text-center">🎉 ŞİFRE KIRILDI: ${secret} (${attempts} deneme)</div>` + log.innerHTML;
+            } else { sfxClick(); }
+        };
+        return () => {};
+    },
+
+    // 12. KÖSTEBEK VURMACA
+    mole(stage, onScore) {
+        let score = 0, activeIdx = -1, timeLeft = 25;
+        const wrap = document.createElement('div');
+        wrap.className = 'flex flex-col items-center gap-4';
+        const info = document.createElement('div');
+        info.className = 'text-sm font-bold text-amber-400';
+        info.textContent = `Kalan Süre: ${timeLeft}s`;
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-3 gap-3 p-4 bg-slate-900 rounded-2xl border border-amber-500/30';
+        wrap.append(info, grid);
+        stage.appendChild(wrap);
+
+        const holes = Array(9).fill().map((_, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-slate-950 border-2 border-slate-800 text-4xl flex items-center justify-center transition active:scale-90 cursor-pointer';
+            btn.textContent = '🕳️';
+            btn.onpointerdown = () => {
+                if (i === activeIdx && timeLeft > 0) {
+                    score += 20; onScore(score); sfxScore();
+                    activeIdx = -1; btn.textContent = '💥';
+                }
+            };
+            grid.appendChild(btn);
+            return btn;
+        });
+
+        const popIv = setInterval(() => {
+            if (timeLeft <= 0) return;
+            holes.forEach(h => h.textContent = '🕳️');
+            activeIdx = Math.floor(Math.random() * 9);
+            holes[activeIdx].textContent = '🐹';
+        }, 650);
+
+        const timerIv = setInterval(() => {
+            timeLeft--;
+            info.textContent = timeLeft > 0 ? `Kalan Süre: ${timeLeft}s` : 'OYUN BİTTİ!';
+            if (timeLeft <= 0) { clearInterval(popIv); clearInterval(timerIv); holes.forEach(h => h.textContent = '🕳️'); sfxWin(); }
+        }, 1000);
+
+        return () => { clearInterval(popIv); clearInterval(timerIv); };
+    },
+
+    // 13. METEOR YAĞMURU
+    meteor(stage, onScore) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 380; canvas.height = 460;
+        canvas.className = 'rounded-2xl border-2 border-red-500/40 bg-slate-950 max-w-full max-h-[65vh]';
+        stage.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+
+        let px = 190, meteors = [], score = 0, alive = true, frame = 0;
+        const move = e => {
+            const rect = canvas.getBoundingClientRect();
+            const cx = e.touches ? e.touches[0].clientX : e.clientX;
+            px = Math.max(20, Math.min(360, (cx - rect.left) * (380 / rect.width)));
+        };
+        canvas.addEventListener('mousemove', move);
+        canvas.addEventListener('touchmove', move, { passive: true });
+        virtualKeyHandler = k => { if (k === 'ArrowLeft') px = Math.max(20, px - 30); if (k === 'ArrowRight') px = Math.min(360, px + 30); };
+
+        let raf;
+        function loop() {
+            if (!alive) return;
+            frame++;
+            if (frame % 15 === 0) { score += 5; onScore(score); }
+            if (frame % 22 === 0) meteors.push({ x: 15 + Math.random() * 350, y: -20, r: 12 + Math.random() * 14, vy: 3.5 + Math.random() * 3 });
+
+            ctx.fillStyle = '#06070f'; ctx.fillRect(0, 0, 380, 460);
+            ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(px, 420, 15, 0, Math.PI * 2); ctx.fill();
+
+            meteors.forEach(m => {
+                m.y += m.vy;
+                ctx.fillStyle = '#f97316'; ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
+                if (Math.hypot(m.x - px, m.y - 420) < m.r + 13) alive = false;
+            });
+            meteors = meteors.filter(m => m.y < 490);
+
+            if (!alive) {
+                sfxHit();
+                ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillRect(0,0,380,460);
+                ctx.fillStyle = '#ef4444'; ctx.font = 'bold 24px Orbitron'; ctx.textAlign = 'center';
+                ctx.fillText('METEOR ÇARPTI!', 190, 220);
+                return;
+            }
+            raf = requestAnimationFrame(loop);
+        }
+        raf = requestAnimationFrame(loop);
+        return () => cancelAnimationFrame(raf);
+    },
+
+    // 14. SIMON HAFIZA IŞIKLARI
+    simon(stage, onScore) {
+        let seq = [], userSeq = [], playing = false, score = 0;
+        const freqs = [329, 440, 554, 659];
+        const colors = ['bg-emerald-500', 'bg-rose-500', 'bg-amber-400', 'bg-indigo-500'];
+        const wrap = document.createElement('div');
+        wrap.className = 'flex flex-col items-center gap-4';
+        const status = document.createElement('div');
+        status.className = 'text-sm font-bold text-indigo-300';
+        status.textContent = 'İzle ve tekrarla!';
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-2 gap-4 p-4 bg-slate-900 rounded-3xl border border-slate-700';
+        wrap.append(status, grid);
+        stage.appendChild(wrap);
+
+        const btns = colors.map((c, i) => {
+            const b = document.createElement('button');
+            b.className = `w-28 h-28 sm:w-32 sm:h-32 rounded-2xl ${c} opacity-40 transition-all duration-150 cursor-pointer`;
+            b.onclick = () => {
+                if (playing) return;
+                flash(i);
+                userSeq.push(i);
+                const idx = userSeq.length - 1;
+                if (userSeq[idx] !== seq[idx]) {
+                    sfxHit(); status.textContent = 'YANLIŞ SIRA! Yenile butonuna bas.'; playing = true; return;
+                }
+                if (userSeq.length === seq.length) {
+                    score += 50; onScore(score); sfxScore();
+                    setTimeout(nextRound, 700);
+                }
+            };
+            grid.appendChild(b);
+            return b;
+        });
+
+        function flash(i) {
+            btns[i].classList.remove('opacity-40'); btns[i].classList.add('opacity-100', 'scale-105');
+            playTone(freqs[i], 'triangle', 0.25, 0.15);
+            setTimeout(() => { btns[i].classList.add('opacity-40'); btns[i].classList.remove('opacity-100', 'scale-105'); }, 280);
+        }
+
+        function nextRound() {
+            playing = true; userSeq = [];
+            seq.push(Math.floor(Math.random() * 4));
+            status.textContent = `Seviye ${seq.length} — İzle...`;
+            seq.forEach((val, idx) => {
+                setTimeout(() => {
+                    flash(val);
+                    if (idx === seq.length - 1) setTimeout(() => { playing = false; status.textContent = 'Sıra sende!'; }, 350);
+                }, (idx + 1) * 550);
+            });
+        }
+        nextRound();
+        return () => {};
+    },
+
+    // 15. ADAM ASMACA (TÜRKÇE)
+    hangman(stage, onScore) {
+        const words = ['BİLGİSAYAR','PATATES','ŞAMPİYON','UZAYGEMİSİ','STRATEJİ','KAHRAMAN','ALGORİTMA','GALAKSİ','İMPARATOR','TEKNOLOJİ'];
+        const word = words[Math.floor(Math.random() * words.length)];
+        let guessed = new Set(), wrong = 0;
+
+        const box = document.createElement('div');
+        box.className = 'w-full max-w-md bg-slate-900 p-5 rounded-2xl border border-teal-500/40 text-center space-y-5';
+        const livesEl = document.createElement('div');
+        livesEl.className = 'text-sm font-bold text-rose-400';
+        const wordEl = document.createElement('div');
+        wordEl.className = 'font-arcade text-2xl sm:text-3xl tracking-widest text-white';
+        const kb = document.createElement('div');
+        kb.className = 'flex flex-wrap justify-center gap-1.5';
+        box.append(livesEl, wordEl, kb);
+        stage.appendChild(box);
+
+        function update() {
+            livesEl.textContent = `Kalan Hak: ${6 - wrong} ❤️`;
+            wordEl.textContent = word.split('').map(ch => guessed.has(ch) ? ch : '_').join(' ');
+            if (!wordEl.textContent.includes('_')) {
+                sfxWin(); onScore((6 - wrong) * 150);
+                livesEl.textContent = '🎉 TEBRİKLER! KELİMEYİ BULDUN!';
+                livesEl.className = 'text-sm font-bold text-emerald-400';
+            } else if (wrong >= 6) {
+                sfxHit(); wordEl.textContent = word;
+                livesEl.textContent = '💀 KAYBETTİN! Kelime yukarıda.';
+            }
+        }
+
+        'ABCÇDEFGĞHIİJKLMNOÖPRSŞTUÜVYZ'.split('').forEach(ch => {
+            const b = document.createElement('button');
+            b.className = 'w-8 h-9 rounded-lg bg-slate-800 hover:bg-indigo-600 font-bold text-xs transition cursor-pointer';
+            b.textContent = ch;
+            b.onclick = () => {
+                if (guessed.has(ch) || wrong >= 6 || !wordEl.textContent.includes('_')) return;
+                guessed.add(ch); b.disabled = true; b.classList.add('opacity-30');
+                if (word.includes(ch)) sfxScore(); else { wrong++; sfxHit(); }
+                update();
+            };
+            kb.appendChild(b);
+        });
+        update();
+        return () => {};
+    },
+
+    // 16. XOX USTASI
+    tictactoe(stage, onScore) {
+        let board = Array(9).fill(''), over = false;
+        const wrap = document.createElement('div');
+        wrap.className = 'flex flex-col items-center gap-4';
+        const info = document.createElement('div');
+        info.className = 'text-sm font-bold text-pink-400';
+        info.textContent = 'Sen: X | Bilgisayar: O';
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-3 gap-2.5 p-4 bg-slate-900 rounded-2xl border border-pink-500/40';
+        wrap.append(info, grid);
+        stage.appendChild(wrap);
+
+        const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+        const checkWin = p => wins.some(w => w.every(i => board[i] === p));
+
+        function render() {
+            grid.innerHTML = '';
+            board.forEach((v, i) => {
+                const b = document.createElement('button');
+                b.className = `w-20 h-20 sm:w-24 sm:h-24 rounded-xl bg-slate-800 hover:bg-slate-700 font-arcade text-3xl font-black flex items-center justify-center cursor-pointer ${v==='X'?'text-cyan-400':'text-rose-400'}`;
+                b.textContent = v;
+                b.onclick = () => {
+                    if (over || board[i]) return;
+                    board[i] = 'X'; sfxClick();
+                    if (checkWin('X')) { over = true; info.textContent = '🎉 KAZANDIN!'; onScore(250); sfxWin(); render(); return; }
+                    if (!board.includes('')) { over = true; info.textContent = 'BERABERE!'; render(); return; }
+
+                    // Yapay Zeka Hamlesi
+                    let empty = board.map((x, idx) => x === '' ? idx : null).filter(x => x !== null);
+                    let aiMove = empty[Math.floor(Math.random() * empty.length)];
+                    for (let idx of empty) {
+                        board[idx] = 'O'; if (checkWin('O')) { aiMove = idx; board[idx] = ''; break; } board[idx] = '';
+                        board[idx] = 'X'; if (checkWin('X')) { aiMove = idx; board[idx] = ''; break; } board[idx] = '';
+                    }
+                    board[aiMove] = 'O';
+                    if (checkWin('O')) { over = true; info.textContent = '🤖 BİLGİSAYAR KAZANDI!'; sfxHit(); }
+                    render();
+                };
+                grid.appendChild(b);
+            });
+        }
+        render();
+        return () => {};
+    },
+
+    // 17. KULE İNŞAATI (STACK)
+    stack(stage, onScore) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 340; canvas.height = 460;
+        canvas.className = 'rounded-2xl border-2 border-sky-500/40 bg-slate-950 max-w-full max-h-[70vh] cursor-pointer';
+        stage.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+
+        let blocks = [{ x: 95, w: 150, y: 420, color: '#38bdf8' }];
+        let cur = { x: 0, w: 150, y: 390, dir: 1, speed: 3.5 };
+        let score = 0, alive = true;
+
+        const drop = () => {
+            if (!alive) return;
+            const prev = blocks[blocks.length - 1];
+            const overlapStart = Math.max(cur.x, prev.x);
+            const overlapEnd = Math.min(cur.x + cur.w, prev.x + prev.w);
+            const newW = overlapEnd - overlapStart;
+
+            if (newW <= 2) { alive = false; sfxHit(); return; }
+            score += 10; onScore(score); sfxScore();
+            blocks.push({ x: overlapStart, w: newW, y: cur.y, color: `hsl(${(score * 3) % 360}, 80%, 60%)` });
+            if (blocks.length > 10) blocks.forEach(b => b.y += 30);
+            cur = { x: 0, w: newW, y: blocks[blocks.length - 1].y - 30, dir: 1, speed: Math.min(8, 3.5 + score * 0.02) };
+        };
+        canvas.addEventListener('pointerdown', drop);
+
+        let raf;
+        function loop() {
+            ctx.fillStyle = '#050814'; ctx.fillRect(0, 0, 340, 460);
+            blocks.forEach(b => { ctx.fillStyle = b.color; ctx.fillRect(b.x, b.y, b.w, 26); });
+
+            if (alive) {
+                cur.x += cur.dir * cur.speed;
+                if (cur.x < 0 || cur.x + cur.w > 340) cur.dir *= -1;
+                ctx.fillStyle = '#fff'; ctx.fillRect(cur.x, cur.y, cur.w, 26);
+            } else {
+                ctx.fillStyle = 'rgba(0,0,0,0.75)'; ctx.fillRect(0,0,340,460);
+                ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 24px Orbitron'; ctx.textAlign = 'center';
+                ctx.fillText('KULE YIKILDI!', 170, 220);
+                return;
+            }
+            raf = requestAnimationFrame(loop);
+        }
+        raf = requestAnimationFrame(loop);
+        return () => cancelAnimationFrame(raf);
+    },
+
+    // 18. RENK AVCISI (STROOP TESTİ)
+    stroop(stage, onScore) {
+        const items = [
+            { name: 'KIRMIZI', css: 'text-rose-500' },
+            { name: 'MAVİ', css: 'text-sky-400' },
+            { name: 'YEŞİL', css: 'text-emerald-400' },
+            { name: 'SARI', css: 'text-yellow-400' }
+        ];
+        let score = 0, timeLeft = 20, currentColor;
+        const box = document.createElement('div');
+        box.className = 'w-full max-w-sm bg-slate-900 p-6 rounded-2xl border border-violet-500/40 text-center space-y-6';
+        const timerEl = document.createElement('div');
+        timerEl.className = 'text-xs font-bold text-slate-400';
+        const wordEl = document.createElement('div');
+        wordEl.className = 'font-arcade text-4xl font-black py-4';
+        const btnsEl = document.createElement('div');
+        btnsEl.className = 'grid grid-cols-2 gap-3';
+        box.append(timerEl, wordEl, btnsEl);
+        stage.appendChild(box);
+
+        function nextQ() {
+            const textObj = items[Math.floor(Math.random() * items.length)];
+            const colorObj = items[Math.floor(Math.random() * items.length)];
+            currentColor = colorObj.name;
+            wordEl.textContent = textObj.name;
+            wordEl.className = `font-arcade text-4xl font-black py-4 ${colorObj.css}`;
+        }
+
+        items.forEach(it => {
+            const b = document.createElement('button');
+            b.className = 'py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm border border-slate-700 cursor-pointer';
+            b.textContent = it.name;
+            b.onclick = () => {
+                if (timeLeft <= 0) return;
+                if (it.name === currentColor) { score += 25; onScore(score); sfxScore(); }
+                else { score = Math.max(0, score - 10); onScore(score); sfxHit(); }
+                nextQ();
+            };
+            btnsEl.appendChild(b);
+        });
+
+        nextQ();
+        const iv = setInterval(() => {
+            timeLeft--;
+            timerEl.textContent = `Yazının RENGİNİ Seç! — Süre: ${timeLeft}s`;
+            if (timeLeft <= 0) { clearInterval(iv); timerEl.textContent = 'SÜRE DOLDU!'; sfxWin(); }
+        }, 1000);
+        return () => clearInterval(iv);
+    },
+
+    // 19. HIZLI MATEMATİK
+    math(stage, onScore) {
+        let score = 0, timeLeft = 25, ans = 0;
+        const box = document.createElement('div');
+        box.className = 'w-full max-w-sm bg-slate-900 p-6 rounded-2xl border border-emerald-500/40 text-center space-y-5';
+        const topEl = document.createElement('div');
+        topEl.className = 'text-xs font-bold text-emerald-400';
+        const qEl = document.createElement('div');
+        qEl.className = 'font-arcade text-3xl font-black text-white py-3';
+        const optsEl = document.createElement('div');
+        optsEl.className = 'grid grid-cols-2 gap-3';
+        box.append(topEl, qEl, optsEl);
+        stage.appendChild(box);
+
+        function gen() {
+            const a = 3 + Math.floor(Math.random() * 18);
+            const b = 2 + Math.floor(Math.random() * 15);
+            const op = ['+','-','×'][Math.floor(Math.random() * 3)];
+            ans = op === '+' ? a + b : (op === '-' ? a - b : a * b);
+            qEl.textContent = `${a} ${op} ${b} = ?`;
+            let choices = new Set([ans]);
+            while (choices.size < 4) choices.add(ans + (Math.floor(Math.random() * 11) - 5));
+            optsEl.innerHTML = '';
+            [...choices].sort(() => Math.random() - 0.5).forEach(val => {
+                const btn = document.createElement('button');
+                btn.className = 'py-3 rounded-xl bg-slate-800 hover:bg-emerald-600 font-arcade font-bold text-lg transition cursor-pointer';
+                btn.textContent = val;
+                btn.onclick = () => {
+                    if (timeLeft <= 0) return;
+                    if (val === ans) { score += 30; onScore(score); sfxScore(); }
+                    else { sfxHit(); }
+                    gen();
+                };
+                optsEl.appendChild(btn);
+            });
+        }
+        gen();
+        const iv = setInterval(() => {
+            timeLeft--;
+            topEl.textContent = `Kalan Süre: ${timeLeft}s`;
+            if (timeLeft <= 0) { clearInterval(iv); topEl.textContent = 'SÜRE BİTTİ!'; sfxWin(); }
+        }, 1000);
+        return () => clearInterval(iv);
+    },
+
+    // 20. ALTIN ELMA YAKALAMA
+    catcher(stage, onScore) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 380; canvas.height = 440;
+        canvas.className = 'rounded-2xl border-2 border-amber-500/40 bg-slate-950 max-w-full max-h-[65vh]';
+        stage.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+
+        let basketX = 160, items = [], score = 0, lives = 3, frame = 0;
+        const move = e => {
+            const rect = canvas.getBoundingClientRect();
+            const cx = e.touches ? e.touches[0].clientX : e.clientX;
+            basketX = Math.max(0, Math.min(310, (cx - rect.left) * (380 / rect.width) - 35));
+        };
+        canvas.addEventListener('mousemove', move);
+        canvas.addEventListener('touchmove', move, { passive: true });
+        virtualKeyHandler = k => { if (k === 'ArrowLeft') basketX = Math.max(0, basketX - 35); if (k === 'ArrowRight') basketX = Math.min(310, basketX + 35); };
+
+        let raf;
+        function loop() {
+            if (lives <= 0) return;
+            frame++;
+            if (frame % 32 === 0) items.push({ x: 20 + Math.random() * 340, y: -20, bad: Math.random() < 0.28, vy: 3 + Math.random() * 2.5 });
+
+            ctx.fillStyle = '#070a14'; ctx.fillRect(0, 0, 380, 440);
+            ctx.fillStyle = '#f59e0b'; ctx.fillRect(basketX, 400, 70, 18);
+
+            ctx.font = '24px serif'; ctx.textAlign = 'center';
+            items.forEach(it => {
+                it.y += it.vy;
+                ctx.fillText(it.bad ? '💣' : '🍎', it.x, it.y);
+                if (it.y > 395 && it.y < 425 && it.x > basketX - 10 && it.x < basketX + 80) {
+                    it.y = 500;
+                    if (it.bad) { lives--; sfxHit(); }
+                    else { score += 15; onScore(score); sfxScore(); }
+                }
+            });
+            items = items.filter(it => it.y < 460);
+
+            if (lives <= 0) {
+                ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillRect(0,0,380,440);
+                ctx.fillStyle = '#f43f5e'; ctx.font = 'bold 24px Orbitron';
+                ctx.fillText('BOMBA PATLADI!', 190, 220);
+                return;
+            }
+            raf = requestAnimationFrame(loop);
+        }
+        raf = requestAnimationFrame(loop);
+        return () => cancelAnimationFrame(raf);
+    },
+
+    // 21. LABİRENT KAÇIŞI
+    maze(stage, onScore) {
+        const cols = 11, rows = 11;
+        let grid = Array(rows).fill().map(() => Array(cols).fill(1));
+        function carve(r, c) {
+            grid[r][c] = 0;
+            [[0,2],[0,-2],[2,0],[-2,0]].sort(() => Math.random() - 0.5).forEach(([dr, dc]) => {
+                let nr = r + dr, nc = c + dc;
+                if (nr > 0 && nr < rows - 1 && nc > 0 && nc < cols - 1 && grid[nr][nc] === 1) {
+                    grid[r + dr/2][c + dc/2] = 0;
+                    carve(nr, nc);
+                }
+            });
+        }
+        carve(1, 1);
+        let player = { r: 1, c: 1 }, goal = { r: rows - 2, c: cols - 2 }, moves = 0;
+
+        const el = document.createElement('div');
+        el.className = 'grid grid-cols-11 gap-0.5 p-3 bg-slate-900 rounded-2xl border border-indigo-500/40';
+        stage.appendChild(el);
+
+        function draw() {
+            el.innerHTML = '';
+            for (let r=0; r<rows; r++) for (let c=0; c<cols; c++) {
+                const cell = document.createElement('div');
+                cell.className = `w-6 h-6 sm:w-7 sm:h-7 rounded-sm flex items-center justify-center text-xs ${
+                    grid[r][c] === 1 ? 'bg-slate-800' : 'bg-slate-950'
+                }`;
+                if (r === player.r && c === player.c) cell.textContent = '🔵';
+                else if (r === goal.r && c === goal.c) cell.textContent = '🏁';
+                el.appendChild(cell);
+            }
+        }
+
+        function move(k) {
+            let nr = player.r, nc = player.c;
+            if (k === 'ArrowUp' || k === 'w') nr--;
+            if (k === 'ArrowDown' || k === 's') nr++;
+            if (k === 'ArrowLeft' || k === 'a') nc--;
+            if (k === 'ArrowRight' || k === 'd') nc++;
+            if (grid[nr]?.[nc] === 0) {
+                player = { r: nr, c: nc }; moves++; playTone(350, 'sine', 0.04, 0.06); draw();
+                if (nr === goal.r && nc === goal.c) {
+                    sfxWin(); onScore(Math.max(100, 800 - moves * 10));
+                    carve(1,1); player = {r:1,c:1}; moves = 0; draw();
+                }
+            }
+        }
+        draw();
+        const kd = e => move(e.key);
+        window.addEventListener('keydown', kd);
+        virtualKeyHandler = move;
+        return () => window.removeEventListener('keydown', kd);
+    },
+
+    // 22. TAŞ KAĞIT MAKAS LİGİ
+    rps(stage, onScore) {
+        let pScore = 0, aiScore = 0;
+        const choices = [{ id: 'Taş', icon: '🪨' }, { id: 'Kağıt', icon: '📄' }, { id: 'Makas', icon: '✂️' }];
+        const box = document.createElement('div');
+        box.className = 'w-full max-w-sm bg-slate-900 p-6 rounded-2xl border border-amber-500/40 text-center space-y-5';
+        const scoreEl = document.createElement('div');
+        scoreEl.className = 'font-arcade text-lg font-bold text-amber-400';
+        const arenaEl = document.createElement('div');
+        arenaEl.className = 'text-4xl py-4 bg-slate-950 rounded-xl border border-slate-800';
+        arenaEl.textContent = '❔ vs ❔';
+        const resEl = document.createElement('div');
+        resEl.className = 'text-sm font-bold text-slate-300';
+        resEl.textContent = 'Hamleni seç!';
+        const btns = document.createElement('div');
+        btns.className = 'grid grid-cols-3 gap-3';
+        box.append(scoreEl, arenaEl, resEl, btns);
+        stage.appendChild(box);
+
+        function updateHeader() { scoreEl.textContent = `SEN ${pScore} - ${aiScore} BOT`; }
+        updateHeader();
+
+        choices.forEach(c => {
+            const b = document.createElement('button');
+            b.className = 'p-3 rounded-xl bg-slate-800 hover:bg-indigo-600 flex flex-col items-center gap-1 transition cursor-pointer';
+            b.innerHTML = `<span class="text-2xl">${c.icon}</span><span class="text-xs font-bold">${c.id}</span>`;
+            b.onclick = () => {
+                const ai = choices[Math.floor(Math.random() * 3)];
+                arenaEl.textContent = `${c.icon} vs ${ai.icon}`;
+                if (c.id === ai.id) { resEl.textContent = 'Berabere!'; sfxClick(); }
+                else if ((c.id==='Taş'&&ai.id==='Makas') || (c.id==='Kağıt'&&ai.id==='Taş') || (c.id==='Makas'&&ai.id==='Kağıt')) {
+                    pScore++; resEl.textContent = 'Bu eli sen aldın! 🔥'; sfxScore(); onScore(pScore * 50);
+                } else {
+                    aiScore++; resEl.textContent = 'Bot aldı! 🤖'; sfxHit();
+                }
+                updateHeader();
+            };
+            btns.appendChild(b);
+        });
+        return () => {};
+    },
+
+    // 23. ZIPLAYAN NEON TOP (DOODLE JUMP)
+    jumper(stage, onScore) {
+        const canvas = document.createElement('canvas');
+        canvas.width = 340; canvas.height = 460;
+        canvas.className = 'rounded-2xl border-2 border-purple-500/40 bg-slate-950 max-w-full max-h-[65vh]';
+        stage.appendChild(canvas);
+        const ctx = canvas.getContext('2d');
+
+        let ball = { x: 170, y: 350, vy: -9 }, plats = [], score = 0, alive = true;
+        for (let i = 0; i < 7; i++) plats.push({ x: 30 + Math.random() * 220, y: 420 - i * 65, w: 65 });
+
+        const move = e => {
+            const rect = canvas.getBoundingClientRect();
+            const cx = e.touches ? e.touches[0].clientX : e.clientX;
+            ball.x = (cx - rect.left) * (340 / rect.width);
+        };
+        canvas.addEventListener('mousemove', move);
+        canvas.addEventListener('touchmove', move, { passive: true });
+        virtualKeyHandler = k => { if (k === 'ArrowLeft') ball.x -= 30; if (k === 'ArrowRight') ball.x += 30; };
+
+        let raf;
+        function loop() {
+            if (!alive) return;
+            ball.vy += 0.35; ball.y += ball.vy;
+            if (ball.x < 0) ball.x = 340; if (ball.x > 340) ball.x = 0;
+
+            if (ball.y < 200 && ball.vy < 0) {
+                const diff = 200 - ball.y;
+                ball.y = 200;
+                score += Math.floor(diff); onScore(score);
+                plats.forEach(p => {
+                    p.y += diff;
+                    if (p.y > 460) { p.y = 0; p.x = 20 + Math.random() * 240; }
+                });
+            }
+
+            plats.forEach(p => {
+                if (ball.vy > 0 && ball.x > p.x - 10 && ball.x < p.x + p.w + 10 && ball.y + 10 >= p.y && ball.y + 10 <= p.y + 14) {
+                    ball.vy = -9.5; playTone(460, 'sine', 0.06, 0.08);
+                }
+            });
+
+            if (ball.y > 470) {
+                alive = false; sfxHit();
+                ctx.fillStyle = 'rgba(0,0,0,0.8)'; ctx.fillRect(0,0,340,460);
+                ctx.fillStyle = '#c084fc'; ctx.font = 'bold 24px Orbitron'; ctx.textAlign = 'center';
+                ctx.fillText('AŞAĞI DÜŞTÜN!', 170, 220);
+                return;
+            }
+
+            ctx.fillStyle = '#070814'; ctx.fillRect(0, 0, 340, 460);
+            ctx.fillStyle = '#a855f7'; plats.forEach(p => ctx.fillRect(p.x, p.y, p.w, 10));
+            ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(ball.x, ball.y, 11, 0, Math.PI * 2); ctx.fill();
+            raf = requestAnimationFrame(loop);
+        }
+        raf = requestAnimationFrame(loop);
+        return () => cancelAnimationFrame(raf);
+    },
+
+    // 24. NİŞANCI POLİGONU
+    aim(stage, onScore) {
+        let score = 0, timeLeft = 25;
+        const arena = document.createElement('div');
+        arena.className = 'relative w-full max-w-lg h-96 bg-slate-900 rounded-2xl border-2 border-red-500/40 overflow-hidden cursor-crosshair';
+        const hud = document.createElement('div');
+        hud.className = 'p-3 text-xs font-bold text-rose-400';
+        hud.textContent = `Süre: ${timeLeft}s`;
+        arena.appendChild(hud);
+        stage.appendChild(arena);
+
+        function spawnTarget() {
+            if (timeLeft <= 0) return;
+            const t = document.createElement('button');
+            t.className = 'absolute w-12 h-12 rounded-full bg-rose-600 border-4 border-white shadow-lg flex items-center justify-center text-white font-black text-xs transform -translate-x-1/2 -translate-y-1/2 cursor-pointer';
+            t.textContent = '🎯';
+            t.style.left = (12 + Math.random() * 76) + '%';
+            t.style.top = (18 + Math.random() * 68) + '%';
+            t.onpointerdown = e => {
+                e.stopPropagation();
+                score += 30; onScore(score); sfxScore();
+                t.remove(); spawnTarget();
+            };
+            arena.appendChild(t);
+            setTimeout(() => { if (t.parentNode) { t.remove(); spawnTarget(); } }, 1400);
+        }
+        spawnTarget(); spawnTarget();
+
+        const iv = setInterval(() => {
+            timeLeft--;
+            hud.textContent = timeLeft > 0 ? `Süre: ${timeLeft}s` : 'POLİGON TAMAMLANDI!';
+            if (timeLeft <= 0) { clearInterval(iv); sfxWin(); }
+        }, 1000);
+        return () => clearInterval(iv);
+    },
+
+    // 25. KOZMİK MADENCİ (CLICKER)
+    clicker(stage, onScore) {
+        let crystals = 0, perClick = 1, autoPerSec = 0;
+        const box = document.createElement('div');
+        box.className = 'w-full max-w-md bg-slate-900 p-6 rounded-2xl border border-cyan-500/40 text-center space-y-5';
+        box.innerHTML = `
+            <div class="text-xs text-cyan-300 font-bold" id="ckStats">Tıklama: +1 | Otomatik: +0/sn</div>
+            <button id="ckMain" class="w-32 h-32 mx-auto rounded-full bg-gradient-to-br from-cyan-400 to-indigo-600 shadow-2xl shadow-cyan-500/40 text-5xl flex items-center justify-center active:scale-90 transition cursor-pointer">💎</button>
+            <div class="grid grid-cols-2 gap-3 text-left">
+                <button id="upClick" class="p-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 cursor-pointer">
+                    <div class="font-bold text-xs text-white">⛏️ Kazma Gücü (+1)</div>
+                    <div class="text-xs text-amber-400 mt-1" id="costClick">Maliyet: 25 💎</div>
+                </button>
+                <button id="upAuto" class="p-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 cursor-pointer">
+                    <div class="font-bold text-xs text-white">🤖 Maden Robotu (+2/sn)</div>
+                    <div class="text-xs text-amber-400 mt-1" id="costAuto">Maliyet: 50 💎</div>
+                </button>
+            </div>
+        `;
+        stage.appendChild(box);
+        let costC = 25, costA = 50;
+
+        function refresh() {
+            onScore(crystals);
+            box.querySelector('#ckStats').textContent = `Tıklama: +${perClick} | Otomatik: +${autoPerSec}/sn`;
+            box.querySelector('#costClick').textContent = `Maliyet: ${costC} 💎`;
+            box.querySelector('#costAuto').textContent = `Maliyet: ${costA} 💎`;
+        }
+
+        box.querySelector('#ckMain').onclick = () => { crystals += perClick; playTone(600, 'sine', 0.05, 0.08); refresh(); };
+        box.querySelector('#upClick').onclick = () => {
+            if (crystals >= costC) { crystals -= costC; perClick++; costC = Math.floor(costC * 1.6); sfxScore(); refresh(); }
+        };
+        box.querySelector('#upAuto').onclick = () => {
+            if (crystals >= costA) { crystals -= costA; autoPerSec += 2; costA = Math.floor(costA * 1.7); sfxScore(); refresh(); }
+        };
+
+        const iv = setInterval(() => {
+            if (autoPerSec > 0) { crystals += autoPerSec; refresh(); }
+        }, 1000);
+        return () => clearInterval(iv);
+    }
+};
+
+// Sayfa Yüklendiğinde Başlat
+window.onload = function () {
+    updateGlobalStats();
+    renderCategories();
+    renderGames();
+};
+</script>
+</body>
+</html>
+```
